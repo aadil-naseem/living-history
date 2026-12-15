@@ -37,7 +37,10 @@
 - The WebGL fallback was checked by forcing it with `/world?webgl=off`, not by turning off hardware acceleration in a real browser. Do that once before demo day.
 - `/world?scene=starry-night` and `/world?scene=padmapani` open a world directly.
 
-- Sound is synthesised with Web Audio (`hooks/useAmbience.js`), so there are no audio files to license. Browsers only allow sound after a key press or click, so the untouched cinematic tour is silent. The sound itself has not been listened to by a person yet.
+- Sound (`hooks/useAmbience.js`): each world plays an openly licensed recording (Satie's Gymnopédie No. 1 in Starry Night, a veena improvisation in Ajanta; see `credits.json`), and the hub has a bed synthesised with Web Audio. If a browser cannot play a file, that world falls back to a synthesised bed. Browsers only allow sound after a key press or click, so the untouched cinematic tour is silent. Nobody has listened to any of it yet: the recordings were chosen from their descriptions, and the levels are a first guess.
+- After the first submission, three things were added: floating signs in the hub saying which worlds are open and which are coming soon (the visitor now lands facing both open doorways); a night sky of stars and a moon over the hub; and a fuller Starry Night village (brushwork on the buildings, dark outlines, glowing windows, bushes, more cypresses, a second line of hills, drifting points of light).
+- The hero footage was recorded before those changes, so it shows the earlier, plainer village. Re-record it when convenient.
+- Visual checks from here on use a headless Chromium (Playwright, kept outside the repo) at 1280x720, because the in-app preview pane does not always render.
 - The hero footage is recorded from the running app: start `node scripts/capture_server.mjs`, then record the canvas from the browser console. Re-record it if either world's look changes.
 - The claim in the brief about `starrynight.fablieai.com` and Google Arts & Culture has not been checked. The brief asks for that before it is said on stage.
 

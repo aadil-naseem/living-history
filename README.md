@@ -37,6 +37,8 @@ Every artwork stands as a panel in its zone. Face one and it lifts, glows in a c
 
 Inside either world, press `P` to fade to the flat painting and back.
 
+Each world plays music of its own time and place: Satie's *Gymnopédie No. 1*, written in Paris the year before the painting, under Van Gogh's sky, and a solo veena in the cave at Ajanta. The hub, under a night sky of stars, has a quiet bed of its own.
+
 ## Controls
 
 | Key | Action |
@@ -115,7 +117,7 @@ The interface uses a small fixed palette. The artworks do not: every world and e
 
 ## Images and credits
 
-Every image is public domain or openly licensed, and each one is credited on the landing page. Sources and licences are listed in [`src/assets/README.md`](src/assets/README.md).
+Every image and recording is public domain or openly licensed, and each one is credited on the landing page. Sources and licences are listed in [`src/assets/README.md`](src/assets/README.md).
 
 ## Project documents
 

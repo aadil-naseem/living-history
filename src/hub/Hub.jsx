@@ -10,6 +10,7 @@ import Ground from './Ground.jsx'
 import {
   EYE_HEIGHT,
   SPAWN,
+  SPAWN_YAW,
   STRUCTURES,
   arrivalAt,
   doorAt,
@@ -21,6 +22,7 @@ import {
   zoneColliders,
 } from './layout.js'
 import Sky, { ZENITH } from './Sky.jsx'
+import Wayfinding from './Wayfinding.jsx'
 import Zone from './Zone.jsx'
 
 const GAZE_RANGE = 10
@@ -70,7 +72,7 @@ function Visitor({ arrival, portals, cinematic, tourTarget, onGaze, onEnter }) {
   // Arrive at the centre, or in front of the doorway just stepped out of.
   useEffect(() => {
     const zone = zones.find((entry) => entry.id === artworks.find((art) => art.id === arrival)?.zone)
-    const { position, yaw } = zone ? arrivalAt(zone) : { position: SPAWN, yaw: 0 }
+    const { position, yaw } = zone ? arrivalAt(zone) : { position: SPAWN, yaw: SPAWN_YAW }
     camera.position.set(position[0], EYE_HEIGHT, position[1])
     camera.rotation.set(0, yaw, 0, 'YXZ')
   }, [camera, arrival])
@@ -154,6 +156,8 @@ export default function Hub({ openWorlds, arrival, cinematic, tourTarget, onFocu
       <hemisphereLight args={['#4a5560', '#231a11', 1.5]} />
       {/* Nearly overhead, so all four facades, which face inward, are lit alike. */}
       <directionalLight position={[-6, 60, 8]} color="#ffe2bd" intensity={1.4} />
+      {/* A little cool moonlight from where the moon hangs, to pick out edges. */}
+      <directionalLight position={[-62, 50, 60]} color="#c9d3e6" intensity={0.45} />
       <Sky />
       <Ground />
       {ZONES.map(({ zone, artworks: shown }) => (
@@ -167,6 +171,13 @@ export default function Hub({ openWorlds, arrival, cinematic, tourTarget, onFocu
           labelLayer={labelLayer}
         />
       ))}
+      <Wayfinding
+        entries={ZONES.map(({ zone, artworks: shown }) => ({
+          zone,
+          world: shown.find((art) => art.walkable && openWorlds.includes(art.id)),
+        }))}
+        labelLayer={labelLayer}
+      />
       <Visitor
         arrival={arrival}
         portals={portals}

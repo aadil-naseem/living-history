@@ -7,7 +7,10 @@ export { PLAYER_RADIUS } from '../lib/collision.js'
 export const EYE_HEIGHT = 1.7
 export const HUB_RADIUS = 74
 export const ZONE_DISTANCE = 46
-export const SPAWN = [0, 7]
+// A visitor lands just north-east of the centre, facing south-west, so the
+// two open doorways (west and south) are both in view from the first moment.
+export const SPAWN = [9, -9]
+export const SPAWN_YAW = yawToward(-1, 1)
 
 const DIRECTIONS = {
   north: [0, -1],

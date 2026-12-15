@@ -40,7 +40,53 @@ export const HOUSES = [
 // The church: a nave with a tower and tall spire at its front (+Z) end.
 export const CHURCH = { x: 7, z: -26, width: 5, depth: 9, height: 5, tower: 3, towerHeight: 8, spire: 13 }
 
-export const TEXTURES = ['sky', 'ground', 'hills', 'cypress'].map((name) => `starry-night/${name}.jpg`)
+// Smaller cypresses standing farther off: [x, z, scale against the great one].
+export const GROVE = [
+  [-30, -6, 0.55],
+  [37, 14, 0.6],
+  [-25, 30, 0.5],
+  [22, -50, 0.62],
+  [-38, -34, 0.7],
+  [42, -30, 0.5],
+]
+
+// A fixed sequence of numbers in [0, 1), so the planting is the same every run.
+function sequence(seed) {
+  return () => {
+    seed = (seed + 0x6d2b79f5) >>> 0
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed)
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}
+
+// The rounded bushes and olive trees of the painting's middle ground, as
+// { x, z, radius }. They keep clear of the buildings, the trees, each other,
+// and the walk between the arrival point and the way out.
+export const BUSHES = (() => {
+  const random = sequence(1889)
+  const bushes = []
+  const clearOf = (x, z, px, pz, distance) => Math.hypot(x - px, z - pz) > distance
+  for (let attempt = 0; attempt < 4000 && bushes.length < 54; attempt++) {
+    const angle = random() * Math.PI * 2
+    const reach = 6 + Math.sqrt(random()) * 44
+    const x = Math.cos(angle) * reach
+    const z = Math.sin(angle) * reach
+    const radius = 0.9 + random() * 1.2
+    const onTheWalk = Math.abs(x) < 3.4 && z > 12
+    const inAHouse = [...HOUSES, { ...CHURCH, depth: CHURCH.depth + CHURCH.tower * 2 }].some(
+      (house) => Math.abs(x - house.x) < house.width / 2 + radius + 1.4 && Math.abs(z - house.z) < house.depth / 2 + radius + 1.4,
+    )
+    const crowded =
+      !clearOf(x, z, ...CYPRESS.position, CYPRESS.radius + radius + 2) ||
+      GROVE.some(([gx, gz]) => !clearOf(x, z, gx, gz, radius + 3)) ||
+      bushes.some((bush) => !clearOf(x, z, bush.x, bush.z, bush.radius + radius + 0.6))
+    if (!onTheWalk && !inAHouse && !crowded) bushes.push({ x, z, radius })
+  }
+  return bushes
+})()
+
+export const TEXTURES = ['sky', 'ground', 'hills', 'cypress', 'walls'].map((name) => `starry-night/${name}.jpg`)
 
 // The cinematic flight: up the cypress into the great spiral, over the village
 // to the church spire, out toward the moon, and back down to where it began.
@@ -63,4 +109,6 @@ export const COLLIDERS = [
   ...HOUSES.map((house) => box(house.x, house.z, house.width / 2, house.depth / 2)),
   box(CHURCH.x, CHURCH.z, CHURCH.width / 2, CHURCH.depth / 2),
   box(CHURCH.x, CHURCH.z + CHURCH.depth / 2 + CHURCH.tower / 2, CHURCH.tower / 2, CHURCH.tower / 2),
+  ...GROVE.map(([x, z, scale]) => circle(x, z, CYPRESS.radius * scale)),
+  ...BUSHES.map((bush) => circle(bush.x, bush.z, bush.radius * 0.7)),
 ]

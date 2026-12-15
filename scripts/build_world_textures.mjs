@@ -111,6 +111,8 @@ await save(await tileable(await region(starry, SKY_REGION), 4096, 0.08, eraseCyp
 await save((await region(starry, [0.64, 0.695, 0.35, 0.105])).resize(1536), join(starryOut, 'ground.jpg'))
 await save((await region(starry, [0.78, 0.615, 0.21, 0.07])).resize(1024), join(starryOut, 'hills.jpg'))
 await save((await region(starry, [0.195, 0.52, 0.065, 0.32])).resize(256), join(starryOut, 'cypress.jpg'))
+// The pale band of sky between the great spiral and the hills: even strokes for walls.
+await save((await region(starry, [0.5, 0.525, 0.16, 0.07])).resize(768), join(starryOut, 'walls.jpg'))
 
 // Ajanta, Cave 1: the fresco at full size, and CC0 photographs of the cave's
 // other wall paintings (Biswas Dibyendu, Wikimedia Commons).

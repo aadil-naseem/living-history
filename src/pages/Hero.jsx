@@ -93,7 +93,7 @@ function Credits() {
         Sources and credits
       </h2>
       <p className="mt-4 max-w-3xl text-sm leading-relaxed text-parchment/85">
-        Every image is in the public domain or openly licensed, and is credited here. The worlds are built from the
+        Every image and recording is in the public domain or openly licensed, and is credited here. The worlds are built from the
         artworks themselves. We used AI to help us build this fast; nothing in the experience calls an AI model. It is
         all real-time 3D, running in your browser.
       </p>
@@ -113,7 +113,7 @@ function Credits() {
               {credit.title}
             </a>
             <br />
-            {credit.use}. Photo: {credit.author}, {credit.license}, via Wikimedia Commons.
+            {credit.use}. {credit.credit}
           </li>
         ))}
       </ul>

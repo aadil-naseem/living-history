@@ -13,6 +13,7 @@ Everything here is bundled into the build. Nothing is fetched from another site 
 | `textures/starry-night/` | Sky, ground, hills and cypress, all cut from the painting itself |
 | `textures/ajanta/` | The Padmapani fresco at full size and three more Cave 1 wall paintings |
 | `hero/` | Stills and two short clips recorded from the running app, for the landing page |
+| `audio/` | The music for the two walkable worlds, named after the world each piece plays in |
 
 ## Licences
 
@@ -26,6 +27,9 @@ Everything here is bundled into the build. Nothing is fetched from another site 
 - **The Ajanta wall paintings** in `textures/ajanta/` named `mural-*.jpg` are CC0 photographs by Biswas Dibyendu, from Wikimedia Commons.
 - **The Tomb of Nakht image** is a facsimile painted in 1908–1914 by Norman de Garis Davies, not a photograph of the tomb wall. Its entry says so.
 - **The hero footage** was recorded from this project and contains only the images above.
+- **The music in the Starry Night world** is Erik Satie's *Gymnopédie No. 1* (1888), arranged and performed by Kevin MacLeod (incompetech.com), under CC BY 3.0. That licence requires the credit.
+- **The music in the Ajanta world** is a veena improvisation in the raga Kiravani by L. Ramakrishnan, recorded in 2004 and released under CC0.
+- **The hub's sound** is synthesised in the browser and uses no recording.
 
 The exact source page for every image is in the `sourceUrl` field of its entry.
 

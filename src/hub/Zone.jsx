@@ -10,8 +10,10 @@ import Panel from './Panel.jsx'
 import { Structure } from './structures.jsx'
 
 const LABEL_FADE_DISTANCE = 30
+// Kept low enough that no title reaches the top of the screen from the centre of the hub.
+const LABEL_MAX_HEIGHT = 20
 
-function ZoneLabel({ zone, height, labelLayer }) {
+function ZoneLabel({ zone, height, world, labelLayer }) {
   // The title is for finding a zone from across the hub. Up close it would
   // fill the screen, so it fades once the visitor has arrived.
   const label = useRef()
@@ -24,7 +26,7 @@ function ZoneLabel({ zone, height, labelLayer }) {
   return (
     <Html
       portal={labelLayer}
-      position={[0, height + 4.5, 0]}
+      position={[0, Math.min(height + 4.5, LABEL_MAX_HEIGHT), 0]}
       center
       distanceFactor={48}
       zIndexRange={[10, 0]}
@@ -43,6 +45,16 @@ function ZoneLabel({ zone, height, labelLayer }) {
           {zone.region}
           <Star className="h-3 w-3" />
         </span>
+        {world ? (
+          <span className="mt-1 font-sans text-[15px] tracking-[0.3em] text-gilt uppercase">
+            World open: {world.title}
+          </span>
+        ) : (
+          <span className="mt-1 flex items-center gap-2 font-sans text-[15px] tracking-[0.3em] text-parchment/65 uppercase">
+            <Star className="h-2.5 w-2.5 text-ember" />
+            World coming soon
+          </span>
+        )}
       </div>
     </Html>
   )
@@ -61,7 +73,7 @@ export default function Zone({ zone, artworks, world, activeId, onHover, labelLa
   return (
     <group position={position} rotation-y={rotationY}>
       <Structure type={zone.structure} />
-      <ZoneLabel zone={zone} height={height} labelLayer={labelLayer} />
+      <ZoneLabel zone={zone} height={height} world={world} labelLayer={labelLayer} />
       {world ? (
         <Portal
           position={[0, 0, doorZ + 0.08]}

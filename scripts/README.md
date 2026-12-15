@@ -26,6 +26,12 @@ To fetch the extra Ajanta wall paintings used in step 4, run step 1 with their l
 node scripts/fetch_assets.mjs scripts/texture-sources.json
 ```
 
+The music is fetched separately, from the list in `audio-sources.json`, into `src/assets/audio/`:
+
+```
+node scripts/fetch_audio.mjs
+```
+
 ## Notes on each script
 
 - **`fetch_assets.mjs`** downloads from The Metropolitan Museum of Art's Open Access API and from Wikimedia Commons. It skips anything already downloaded, waits between requests, and refuses a Met object that is not marked public domain.
