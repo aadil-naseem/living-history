@@ -10,7 +10,7 @@ const CONTROLS = [
 
 // Site chrome drawn over a 3D scene. Only the wordmark takes clicks; everything
 // else lets them through to the canvas.
-export default function UIOverlay({ looking, lookRefused = false }) {
+export default function UIOverlay({ looking, lookRefused = false, children }) {
   return (
     <div className="pointer-events-none absolute inset-0 z-20 select-none">
       <Link
@@ -31,6 +31,8 @@ export default function UIOverlay({ looking, lookRefused = false }) {
           {lookRefused ? 'Use the arrow keys to look around' : 'Click to look around'}
         </p>
       </div>
+
+      {children}
 
       <dl className="absolute bottom-6 left-7 flex gap-6 text-[11px] tracking-[0.18em] text-ash-light uppercase opacity-80">
         {CONTROLS.map(([key, action]) => (

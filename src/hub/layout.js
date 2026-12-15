@@ -38,8 +38,8 @@ export const STRUCTURES = {
       box(-4.1, 9.6, 1.6, 1.3),
       box(4.1, 9.6, 1.6, 1.3),
       box(-14.5, -4, 3.6, 3.6),
-      circle(-7.6, 15.5, 0.7),
-      circle(7.6, 15.5, 0.7),
+      circle(-10.5, 14, 0.7),
+      circle(10.5, 14, 0.7),
     ],
   },
   villa: {
@@ -85,8 +85,29 @@ export function colliderToWorld(zoneId, collider) {
   }
 }
 
-export function zoneColliders(zone) {
-  return STRUCTURES[zone.structure].colliders.map((collider) => colliderToWorld(zone.id, collider))
+export const PANEL = { maxWidth: 4.2, maxHeight: 3.2, base: 0.7, colliderRadius: 1.9 }
+
+// The artworks a zone shows, in a fixed order: the walkable one first, so it
+// stands nearest the doorway, then the rest as listed in artworks.json.
+export function zoneArtworks(zoneId, artworks) {
+  const inZone = artworks.filter((art) => art.zone === zoneId)
+  return [...inZone.filter((art) => art.walkable), ...inZone.filter((art) => !art.walkable)]
+}
+
+// Panels stand in two rows either side of the walk, turned toward a visitor
+// coming up it. Positions are local to the zone.
+export function panelPlacements(count, doorZ) {
+  return Array.from({ length: count }, (_, i) => {
+    const side = i % 2 === 0 ? -1 : 1
+    const row = Math.floor(i / 2)
+    return { x: side * (5.6 + row * 1.1), z: doorZ + 7.5 + row * 6.5, rotationY: -side * 0.62 }
+  })
+}
+
+export function zoneColliders(zone, panelCount = 0) {
+  const { colliders, doorZ } = STRUCTURES[zone.structure]
+  const panels = panelPlacements(panelCount, doorZ).map(({ x, z }) => circle(x, z, PANEL.colliderRadius))
+  return [...colliders, ...panels].map((collider) => colliderToWorld(zone.id, collider))
 }
 
 function pushOut(x, z, collider) {

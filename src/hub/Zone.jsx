@@ -1,9 +1,24 @@
 import { Html } from '@react-three/drei'
+import { useFrame } from '@react-three/fiber'
+import { Suspense, useRef } from 'react'
 import Star from '../components/Star.jsx'
-import { STRUCTURES, zonePlacement } from './layout.js'
+import GhostDoor from './GhostDoor.jsx'
+import { STRUCTURES, panelPlacements, zonePlacement } from './layout.js'
+import Panel from './Panel.jsx'
 import { Structure } from './structures.jsx'
 
+const LABEL_FADE_DISTANCE = 30
+
 function ZoneLabel({ zone, height, labelLayer }) {
+  // The title is for finding a zone from across the hub. Up close it would
+  // fill the screen, so it fades once the visitor has arrived.
+  const label = useRef()
+  const [x, , z] = zonePlacement(zone.id).position
+  useFrame(({ camera }) => {
+    if (!label.current) return
+    const near = Math.hypot(camera.position.x - x, camera.position.z - z) < LABEL_FADE_DISTANCE
+    label.current.style.opacity = near ? 0 : 1
+  })
   return (
     <Html
       portal={labelLayer}
@@ -13,7 +28,10 @@ function ZoneLabel({ zone, height, labelLayer }) {
       zIndexRange={[10, 0]}
       style={{ pointerEvents: 'none' }}
     >
-      <div className="flex w-max flex-col items-center gap-2 text-center select-none">
+      <div
+        ref={label}
+        className="flex w-max flex-col items-center gap-2 text-center transition-opacity duration-700 ease-out select-none"
+      >
         <span className="font-sans text-[15px] tracking-[0.35em] text-ash-light">[ {zone.direction} ]</span>
         <span className="font-display text-[44px] leading-none font-bold tracking-[0.08em] text-parchment uppercase">
           {zone.name}
@@ -28,16 +46,24 @@ function ZoneLabel({ zone, height, labelLayer }) {
   )
 }
 
-// `labelLayer` is a ref to the DOM element the label mounts into. Without a
+// `artworks` is this zone's share of artworks.json, already ordered.
+// `labelLayer` is a ref to the DOM element the labels mount into. Without a
 // fixed target, drei's <Html> switches targets once the canvas connects its
 // events, and the label it had already rendered is lost.
-export default function Zone({ zone, labelLayer }) {
+export default function Zone({ zone, artworks, activeId, onHover, labelLayer }) {
   const { position, rotationY } = zonePlacement(zone.id)
   const { height, doorZ } = STRUCTURES[zone.structure]
+  const placements = panelPlacements(artworks.length, doorZ)
   return (
     <group position={position} rotation-y={rotationY}>
       <Structure type={zone.structure} />
       <ZoneLabel zone={zone} height={height} labelLayer={labelLayer} />
+      <GhostDoor z={doorZ} labelLayer={labelLayer} />
+      <Suspense fallback={null}>
+        {artworks.map((art, i) => (
+          <Panel key={art.id} art={art} placement={placements[i]} active={art.id === activeId} onHover={onHover} />
+        ))}
+      </Suspense>
       {/* Warms the facade and the forecourt where the panels stand. */}
       <pointLight position={[0, 11, doorZ + 12]} color="#ffd9a8" intensity={520} distance={70} decay={2} />
     </group>

@@ -152,7 +152,7 @@ function Pyramid() {
     </mesh>
   )
   const obelisk = (x) => (
-    <group key={x} position={[x, 0, 15.5]} rotation-y={Math.PI / 4}>
+    <group key={x} position={[x, 0, 14]} rotation-y={Math.PI / 4}>
       <mesh position-y={3.6}>
         <cylinderGeometry args={[0.42, 0.72, 7.2, 4]} />
         <Stone color={color} />
@@ -182,7 +182,7 @@ function Pyramid() {
         <boxGeometry args={[5, 5.6, 1.6]} />
         <meshStandardMaterial color={SHADOW} roughness={1} />
       </mesh>
-      {[-7.6, 7.6].map(obelisk)}
+      {[-10.5, 10.5].map(obelisk)}
     </group>
   )
 }

@@ -3,19 +3,25 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import {
   HUB_RADIUS,
+  PANEL,
   PLAYER_RADIUS,
   SPAWN,
   STRUCTURES,
   ZONE_DISTANCE,
   isBlocked,
+  panelPlacements,
   resolvePosition,
   toWorld,
+  zoneArtworks,
   zoneColliders,
   zonePlacement,
 } from '../src/hub/layout.js'
+import { lightness, pickAccent } from '../src/hub/palette.js'
 
-const zones = JSON.parse(readFileSync(new URL('../src/assets/data/zones.json', import.meta.url), 'utf8'))
-const colliders = zones.flatMap(zoneColliders)
+const read = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'))
+const zones = read('../src/assets/data/zones.json')
+const artworks = read('../src/assets/data/artworks.json')
+const colliders = zones.flatMap((zone) => zoneColliders(zone, zoneArtworks(zone.id, artworks).length))
 const near = (a, b) => Math.abs(a - b) < 1e-9
 
 test('the four zones sit on the compass axes', () => {
@@ -74,7 +80,7 @@ test('nobody ends up inside a structure or off the edge of the hub', () => {
   // Walk at a sprint from many start points straight at every collider and far
   // beyond it, the way a visitor holding W would.
   const step = 0.65
-  const starts = [SPAWN, [30, 30], [-30, 30], [30, -30], [-30, -30], [0, -20], [20, 0], [0, 20], [-20, 0]]
+  const starts = [SPAWN, [30, 30], [-30, 30], [30, -30], [-30, -30], [0, -15], [15, 0], [0, 15], [-15, 0]]
   for (const collider of colliders) {
     for (const start of starts) {
       let position = start
@@ -89,4 +95,53 @@ test('nobody ends up inside a structure or off the edge of the hub', () => {
   }
   const [x, z] = resolvePosition([500, -500], [])
   assert.ok(near(Math.hypot(x, z), HUB_RADIUS))
+})
+
+test('each zone shows exactly its own artworks, the walkable one nearest the door', () => {
+  let total = 0
+  for (const zone of zones) {
+    const shown = zoneArtworks(zone.id, artworks)
+    total += shown.length
+    assert.ok(shown.every((art) => art.zone === zone.id))
+    assert.ok(shown.slice(1).every((art) => !art.walkable), `${zone.id}: walkable artwork is not first`)
+  }
+  assert.equal(total, artworks.length)
+})
+
+test('removing an artwork from the data removes its panel', () => {
+  const without = artworks.filter((art) => art.id !== 'mona-lisa')
+  assert.equal(zoneArtworks('west', without).length, zoneArtworks('west', artworks).length - 1)
+  assert.ok(!zoneArtworks('west', without).some((art) => art.id === 'mona-lisa'))
+  assert.equal(zoneColliders(zones.find((z) => z.id === 'west'), 3).length + 1, zoneColliders(zones.find((z) => z.id === 'west'), 4).length)
+})
+
+test('panels flank the walk without crowding each other or the monument', () => {
+  for (const zone of zones) {
+    const { doorZ, colliders: structure } = STRUCTURES[zone.structure]
+    const placements = panelPlacements(zoneArtworks(zone.id, artworks).length, doorZ)
+    for (const [i, a] of placements.entries()) {
+      assert.ok(Math.abs(a.x) - PANEL.colliderRadius - PLAYER_RADIUS > 1.5, `${zone.id} panel ${i} narrows the walk`)
+      assert.ok(Math.sign(a.rotationY) === -Math.sign(a.x), `${zone.id} panel ${i} faces away from the walk`)
+      assert.ok(Math.hypot(...toWorld(zone.id, [a.x, a.z])) > 12, `${zone.id} panel ${i} stands on the compass rose`)
+      for (const b of placements.slice(i + 1)) {
+        assert.ok(Math.hypot(a.x - b.x, a.z - b.z) > PANEL.maxWidth + 1, `${zone.id} panels overlap`)
+      }
+      for (const c of structure) {
+        const reach = c.radius ?? Math.hypot(c.halfX, c.halfZ)
+        assert.ok(Math.hypot(a.x - c.x, a.z - c.z) > reach + 1.2, `${zone.id} panel ${i} is too close to the monument`)
+      }
+    }
+  }
+})
+
+test('the glow color comes from the artwork, and is its most vivid tone', () => {
+  for (const art of artworks) {
+    const accent = pickAccent(art.palette)
+    assert.ok(art.palette.includes(accent), art.id)
+    assert.ok(lightness(accent) >= 0.25, `${art.id}: ${accent} is too dark to glow`)
+  }
+  const byId = Object.fromEntries(artworks.map((art) => [art.id, pickAccent(art.palette)]))
+  assert.equal(byId['starry-night'], '#B09D30')
+  assert.equal(byId['exekias-amphora'], '#DA7817')
+  assert.equal(byId['padmapani'], '#8B3E29')
 })
