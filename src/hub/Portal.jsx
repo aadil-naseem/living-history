@@ -129,7 +129,7 @@ export default function Portal({ position, rotationY = 0, imageUrl, kicker, titl
         zIndexRange={[10, 0]}
         style={{ pointerEvents: 'none' }}
       >
-        <div className="flex w-max flex-col items-center gap-1 text-center select-none">
+        <div className="flex w-max flex-col items-center gap-1 rounded-sm bg-void/80 px-5 py-2.5 text-center select-none">
           <span className="font-sans text-[13px] tracking-[0.35em] text-gilt">[ {kicker} ]</span>
           <span className="font-display text-[19px] font-bold tracking-[0.06em] text-parchment">{title}</span>
         </div>

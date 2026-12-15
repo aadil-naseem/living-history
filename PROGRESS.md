@@ -6,8 +6,8 @@
 | 1 | DONE | 15 artworks (2 walkable, 13 flat) downloaded, resized to 1600px and described in `artworks.json`, each with a palette extracted from its own image. Licenses read from the Met and Wikimedia Commons records. `npm test` validates fields, files, palettes and licenses. |
 | 2 | DONE | Compass hub at `/world`: ground with compass rose and quadrant tints, four primitive monuments, dusk sky, zone labels, first-person movement with collisions. Layout rules are unit-tested; walking, strafing, sprinting, turning and wall-stopping checked in the browser. |
 | 3 | DONE | All 15 artworks stand as panels in their zones, read from `artworks.json` and shown unlit in their true colors. Facing a panel lifts it, glows it in its own palette and opens its info card. Every zone has a `[ coming soon ]` door. Tests cover panel placement and that removing a data entry removes its panel. |
-| 4 | TODO | |
-| 5 | TODO | |
+| 4 | DONE | Starry Night world: the painting's own sky wrapped on a dome and animated along a flow field built from its swirls; 3D cypress, village, church and hills textured with crops of the painting; walking with collisions; `P` cross-fades to the flat painting. Layout unit-tested; sky motion and `P` checked in the browser. |
+| 5 | DONE | West doorway is a gilt portal showing the painting. Walking in fades to the world; the exit portal or the "Return to the hub" button fades back, arriving in front of the villa. Checked end to end in the browser by walking both ways. |
 | 6 | TODO | |
 | 7 | TODO | |
 | 8 | TODO | |
