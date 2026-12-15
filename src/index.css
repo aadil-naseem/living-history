@@ -1,0 +1,31 @@
+@import "tailwindcss";
+
+/* UI palette (03_DESIGN.md §3). Site chrome only, never the artwork. */
+@theme {
+  --color-void: #0b0a08;
+  --color-parchment: #f3efe3;
+  --color-gilt: #c79f5f;
+  --color-ember: #9e2a2b;
+  --color-deep-slate: #1d2b2e;
+  --color-ash: #7a756c;
+  --color-ash-light: #9a948a;
+
+  --font-display: "Playfair Display", "Times New Roman", serif;
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+
+  --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-void);
+  color: var(--color-parchment);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
