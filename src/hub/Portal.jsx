@@ -125,7 +125,7 @@ export default function Portal({ position, rotationY = 0, imageUrl, kicker, titl
         portal={labelLayer}
         position={[0, PORTAL.height + 0.9, 0]}
         center
-        distanceFactor={24}
+        distanceFactor={17}
         zIndexRange={[10, 0]}
         style={{ pointerEvents: 'none' }}
       >

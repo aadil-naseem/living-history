@@ -1,3 +1,4 @@
+import AjantaCave from './AjantaCave.jsx'
 import StarryNight from './StarryNight.jsx'
 
 // The walkable worlds that are built, keyed by the id of the artwork each one
@@ -5,4 +6,5 @@ import StarryNight from './StarryNight.jsx'
 // "coming soon" door in the hub.
 export const SCENES = {
   'starry-night': StarryNight,
+  padmapani: AjantaCave,
 }

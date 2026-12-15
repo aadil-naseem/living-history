@@ -8,7 +8,7 @@
 | 3 | DONE | All 15 artworks stand as panels in their zones, read from `artworks.json` and shown unlit in their true colors. Facing a panel lifts it, glows it in its own palette and opens its info card. Every zone has a `[ coming soon ]` door. Tests cover panel placement and that removing a data entry removes its panel. |
 | 4 | DONE | Starry Night world: the painting's own sky wrapped on a dome and animated along a flow field built from its swirls; 3D cypress, village, church and hills textured with crops of the painting; walking with collisions; `P` cross-fades to the flat painting. Layout unit-tested; sky motion and `P` checked in the browser. |
 | 5 | DONE | West doorway is a gilt portal showing the painting. Walking in fades to the world; the exit portal or the "Return to the hub" button fades back, arriving in front of the villa. Checked end to end in the browser by walking both ways. |
-| 6 | TODO | |
+| 6 | DONE | Ajanta Cave 1 world: a rock-cut hall with a colonnade, painted ceiling and lit shrine. The visitor carries a lamp, and Padmapani and three more Cave 1 murals come out of the dark as light reaches them; flickering oil lamps, drifting dust and a shaft of light over the shrine figure. South doorway is a portal. Layout unit-tested; the journey in and out walked in the browser. |
 | 7 | TODO | |
 | 8 | TODO | |
 | 9 | TODO (stretch) | |
@@ -36,6 +36,8 @@
 
 ## Deferred
 
-- Phase 1 collected the 15 artwork images. Extra textures for the two walkable worlds (for example the CC0 Ajanta Cave 1 wall photos by Biswas Dibyendu on Commons) are collected at the start of Phases 4 and 6, once each scene's needs are known.
+- World textures are built by `node scripts/build_world_textures.mjs`:
+  - Starry Night's sky, ground, hills and cypress are crops of the painting itself. The painted cypress is erased from the sky texture (by mirroring the brushwork either side) because the world has a 3D one.
+  - Ajanta uses three CC0 photographs of Cave 1 wall paintings by Biswas Dibyendu (Wikimedia Commons: "Painting in Ajanta Cave 1-9", "1-25", "1-41"), listed in `scripts/texture-sources.json`. They need a line in the credits section.
 
 - Phase 0 live URL: neither the Vercel nor the Netlify CLI is installed, and deploying needs an account login. `vercel.json` is ready; `npm run build` output in `dist/` is what gets deployed.

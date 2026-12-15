@@ -2,12 +2,13 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { PLAYER_RADIUS, PORTAL, isBlocked, resolvePosition } from '../src/lib/collision.js'
+import * as ajanta from '../src/scenes/ajantaLayout.js'
 import * as starry from '../src/scenes/starryNightLayout.js'
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8')
 const artworks = JSON.parse(read('../src/assets/data/artworks.json'))
 
-const WORLDS = { 'starry-night': starry }
+const WORLDS = { 'starry-night': starry, padmapani: ajanta }
 
 test('every built world belongs to an artwork marked walkable', () => {
   const registered = [...read('../src/scenes/index.js').matchAll(/^\s+'?([a-z-]+)'?: [A-Z]\w+,$/gm)].map((m) => m[1])
@@ -49,6 +50,20 @@ for (const [id, world] of Object.entries(WORLDS)) {
     }
   })
 }
+
+test('padmapani: the hall leads straight from the entrance to the shrine, and every painting exists', () => {
+  const blocked = (point) => isBlocked(point, ajanta.COLLIDERS, ajanta.LIMIT)
+  for (let z = ajanta.SPAWN.position[1]; z > ajanta.HALL.back - 1; z -= 0.1) {
+    assert.equal(blocked([0, z]), false, `the centre aisle is blocked at z=${z.toFixed(1)}`)
+  }
+  assert.equal(blocked(ajanta.SHRINE.statue), true, 'the shrine figure can be walked through')
+  assert.equal(ajanta.MURALS[0].id, 'padmapani')
+  for (const mural of ajanta.MURALS) {
+    read(`../src/assets/textures/ajanta/${mural.id}.jpg`)
+    assert.ok(0.55 + mural.height < ajanta.HALL.height, `${mural.id} is taller than the wall`)
+  }
+  for (const [x, z] of ajanta.LAMPS) assert.ok(Math.abs(x) > 1, `a lamp stands in the aisle at ${x}, ${z}`)
+})
 
 test('starry-night: the ground is gentle enough to walk and every building stands on it', () => {
   for (let x = -starry.LIMIT; x <= starry.LIMIT; x += 4) {
