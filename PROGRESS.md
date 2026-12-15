@@ -4,7 +4,7 @@
 |---|---|---|
 | 0 | DONE (deploy deferred) | Vite + React 19.3 + R3F 9.8 + drei 10.7 + Tailwind 4. Spinning cube renders at `/world` on WebGL 2; `/` links to it. Tests, lint and build pass. |
 | 1 | DONE | 15 artworks (2 walkable, 13 flat) downloaded, resized to 1600px and described in `artworks.json`, each with a palette extracted from its own image. Licenses read from the Met and Wikimedia Commons records. `npm test` validates fields, files, palettes and licenses. |
-| 2 | TODO | |
+| 2 | DONE | Compass hub at `/world`: ground with compass rose and quadrant tints, four primitive monuments, dusk sky, zone labels, first-person movement with collisions. Layout rules are unit-tested; walking, strafing, sprinting, turning and wall-stopping checked in the browser. |
 | 3 | TODO | |
 | 4 | TODO | |
 | 5 | TODO | |

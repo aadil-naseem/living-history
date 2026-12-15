@@ -1,0 +1,34 @@
+[
+  {
+    "id": "north",
+    "direction": "N",
+    "name": "Classical",
+    "region": "Greece & Rome",
+    "structure": "colosseum",
+    "ground": "#8A8F93"
+  },
+  {
+    "id": "east",
+    "direction": "E",
+    "name": "Ancient",
+    "region": "Egypt",
+    "structure": "pyramid",
+    "ground": "#B89A5A"
+  },
+  {
+    "id": "south",
+    "direction": "S",
+    "name": "Indian Heritage",
+    "region": "The Subcontinent",
+    "structure": "temple",
+    "ground": "#A4683A"
+  },
+  {
+    "id": "west",
+    "direction": "W",
+    "name": "Renaissance & Modern",
+    "region": "Europe",
+    "structure": "villa",
+    "ground": "#8A4B34"
+  }
+]
