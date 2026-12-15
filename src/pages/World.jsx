@@ -11,6 +11,7 @@ import PaintingViewToggle from '../components/PaintingViewToggle.jsx'
 import PanelCard from '../components/PanelCard.jsx'
 import UIOverlay from '../components/UIOverlay.jsx'
 import WebGLFallback from '../components/WebGLFallback.jsx'
+import { useAmbience } from '../hooks/useAmbience.js'
 import { useQualitySetting } from '../hooks/useQualitySetting.js'
 import Hub from '../hub/Hub.jsx'
 import { pickAccent } from '../hub/palette.js'
@@ -103,6 +104,7 @@ function Journey() {
   const [touring, setTouring] = useState(false)
   const [tourTarget, setTourTarget] = useState(OPEN_WORLDS[0])
   const { quality, choose, lower } = useQualitySetting()
+  const { muted, toggle: toggleSound } = useAmbience(scene)
 
   const labelLayer = useRef(null)
   const current = useRef(scene)
@@ -172,6 +174,8 @@ function Journey() {
         setTouring((on) => !on)
       } else if (event.code === 'KeyH') {
         setUiHidden((hidden) => !hidden)
+      } else if (event.code === 'KeyM') {
+        toggleSound()
       } else if (event.code === 'Escape') {
         setTouring(false)
       }
@@ -184,7 +188,7 @@ function Journey() {
       window.removeEventListener('keydown', key)
       window.removeEventListener('mousedown', pressed)
     }
-  }, [])
+  }, [toggleSound])
 
   // A visitor who never touches the keyboard or mouse is shown the tour.
   useEffect(() => {
@@ -244,6 +248,7 @@ function Journey() {
         lookRefused={lookRefused}
         touring={touring}
         hidden={uiHidden}
+        muted={muted}
         world={world}
         zone={zoneOf(world)}
         quality={quality}

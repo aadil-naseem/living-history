@@ -10,10 +10,7 @@ const MOVE = [
 const ALWAYS = [
   ['C', 'Watch the tour'],
   ['H', 'Hide this'],
-  ['Esc', 'Release mouse'],
 ]
-const HUB_CONTROLS = [...MOVE, ...ALWAYS]
-const WORLD_CONTROLS = [...MOVE, ['P', 'See the painting'], ...ALWAYS]
 
 // Site chrome drawn over a 3D scene. Only the wordmark and the buttons take
 // clicks; everything else lets them through to the canvas.
@@ -24,6 +21,7 @@ export default function UIOverlay({
   lookRefused = false,
   touring = false,
   hidden = false,
+  muted = false,
   world = null,
   zone = null,
   quality,
@@ -31,7 +29,13 @@ export default function UIOverlay({
   onReturn,
   children,
 }) {
-  const controls = world ? WORLD_CONTROLS : HUB_CONTROLS
+  const controls = [
+    ...MOVE,
+    ...(world ? [['P', 'See the painting']] : []),
+    ...ALWAYS,
+    ['M', muted ? 'Sound on' : 'Mute'],
+    ['Esc', 'Release mouse'],
+  ]
   const prompt = touring
     ? 'Cinematic tour · press W A S D to take over'
     : lookRefused

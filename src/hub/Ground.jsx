@@ -7,6 +7,7 @@ const GROUND_SIZE = (HUB_RADIUS + 26) * 2
 const ROSE_RADIUS = 9
 const BASE = '#14120e'
 const PARCHMENT = '243, 239, 227'
+const INSCRIPTION = 'THE ART HISTORY THE WORLD LOVES  ✦  AND THE ART HISTORY IT FORGOT  ✦  '
 
 // On both canvases north is up and east is right, the same as a map.
 const ANGLE = { north: -Math.PI / 2, east: 0, south: Math.PI / 2, west: Math.PI }
@@ -116,6 +117,20 @@ function drawRose(canvas) {
   for (let i = 0; i < 4; i++) point(((i + 0.5) / 4) * Math.PI * 2, 4.4, 0.62, -1)
   for (let i = 0; i < 4; i++) point((i / 4) * Math.PI * 2, 5.9, 0.82, 1)
 
+  // Why this place exists, set into the floor around the rose. Each letter is
+  // given the same share of the circle, which spaces them like engraved capitals.
+  const inscription = INSCRIPTION.repeat(3)
+  ctx.fillStyle = `rgba(${PARCHMENT}, 0.5)`
+  ctx.font = `500 ${0.33 * unit}px "Inter Variable", sans-serif`
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  for (let i = 0; i < inscription.length; i++) {
+    ctx.save()
+    ctx.rotate((i / inscription.length) * Math.PI * 2)
+    ctx.fillText(inscription[i], 0, -8.68 * unit)
+    ctx.restore()
+  }
+
   ctx.fillStyle = `rgba(${PARCHMENT}, 0.78)`
   ctx.font = `900 ${1.25 * unit}px "Playfair Display", serif`
   ctx.textAlign = 'center'
@@ -145,12 +160,15 @@ function useCanvasTexture(size, draw) {
 
 export default function Ground() {
   const ground = useCanvasTexture(2048, drawGround)
-  const rose = useCanvasTexture(1024, drawRose)
+  const rose = useCanvasTexture(2048, drawRose)
 
-  // The rose letters use the display face, so redraw once that font has loaded.
+  // The rose is lettered in the site's own faces, so redraw once they have loaded.
   useEffect(() => {
     let cancelled = false
-    document.fonts.load('900 64px "Playfair Display"').then(() => {
+    Promise.all([
+      document.fonts.load('900 64px "Playfair Display"'),
+      document.fonts.load('500 24px "Inter Variable"'),
+    ]).then(() => {
       if (cancelled) return
       drawRose(rose.image)
       rose.needsUpdate = true

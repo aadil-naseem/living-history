@@ -11,8 +11,8 @@
 | 6 | DONE | Ajanta Cave 1 world: a rock-cut hall with a colonnade, painted ceiling and lit shrine. The visitor carries a lamp, and Padmapani and three more Cave 1 murals come out of the dark as light reaches them; flickering oil lamps, drifting dust and a shaft of light over the shrine figure. South doorway is a portal. Layout unit-tested; the journey in and out walked in the browser. |
 | 7 | DONE | Quality Low/High (remembered; auto-lowers on a struggling frame rate), cinematic tour (`C`, or by itself after 10 idle seconds: hub, Starry Night, hub, Ajanta, and round again), hide-UI (`H`), loading screen with progress bar, flat-artwork fallback when WebGL is missing. Checked in the browser: Low quality in both worlds, the full tour with no input, and the fallback forced with `?webgl=off`. |
 | 8 | DONE | Hero page: the wordmark "STEP INSIDE" set wider than the page over footage of both worlds, which cross-fade every 9 seconds with a caption naming each; subhead, one gilt CTA, preview cards, and a credits section for every image. Phones get a plain desktop-only notice in place of the CTA and at `/world`. Checked in the browser: both reels play and swap, the wordmark overruns both edges, the CTA enters the hub. |
-| 9 | TODO (stretch) | |
-| 10 | TODO (stretch) | |
+| 9 | NOT BUILT | Third walkable world (Tanjore or Pichwai). Left as a "coming soon" door, as the brief allows: a world built to a lower standard than the first two would weaken the pitch. |
+| 10 | DONE | Credits for every image on the landing page; the "why this matters" line set into the hub floor around the compass rose; a synthesised ambient bed per scene with `M` to mute; hero type and transition timing settled in Phase 8. |
 
 ## Decisions
 
@@ -36,6 +36,10 @@
 
 - The WebGL fallback was checked by forcing it with `/world?webgl=off`, not by turning off hardware acceleration in a real browser. Do that once before demo day.
 - `/world?scene=starry-night` and `/world?scene=padmapani` open a world directly.
+
+- Sound is synthesised with Web Audio (`hooks/useAmbience.js`), so there are no audio files to license. Browsers only allow sound after a key press or click, so the untouched cinematic tour is silent. The sound itself has not been listened to by a person yet.
+- The hero footage is recorded from the running app: start `node scripts/capture_server.mjs`, then record the canvas from the browser console. Re-record it if either world's look changes.
+- The claim in the brief about `starrynight.fablieai.com` and Google Arts & Culture has not been checked. The brief asks for that before it is said on stage.
 
 ## Deferred
 
