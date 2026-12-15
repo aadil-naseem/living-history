@@ -1,0 +1,27 @@
+[
+  { "id": "starry-night-x0-y0", "commons": "Van Gogh - Starry Night - Google Art Project-x0-y0.jpg", "width": 3840 },
+  { "id": "starry-night-x1-y0", "commons": "Van Gogh - Starry Night - Google Art Project-x1-y0.jpg", "width": 1920 },
+  { "id": "starry-night-x0-y1", "commons": "Van Gogh - Starry Night - Google Art Project-x0-y1.jpg", "width": 3840 },
+  { "id": "starry-night-x1-y1", "commons": "Van Gogh - Starry Night - Google Art Project-x1-y1.jpg", "width": 1920 },
+  {
+    "id": "starry-night",
+    "stitch": [
+      ["starry-night-x0-y0", "starry-night-x1-y0"],
+      ["starry-night-x0-y1", "starry-night-x1-y1"]
+    ]
+  },
+  { "id": "mona-lisa", "commons": "Mona Lisa, by Leonardo da Vinci, from C2RMF retouched.jpg" },
+  { "id": "wheat-field-with-cypresses", "met": 436535, "trim": true },
+  { "id": "creation-of-adam", "commons": "Michelangelo - Creation of Adam (cropped).jpg" },
+  { "id": "padmapani", "commons": "Bodhisattva Padmapani, cave 1, Ajanta, India.jpg" },
+  { "id": "dancing-girl", "commons": "Dancing girl of Mohenjo-daro.jpg", "backdrop": true },
+  { "id": "shakuntala", "commons": "Raja Ravi Varma - Mahabharata - Shakuntala.jpg" },
+  { "id": "pichwai", "met": 876115, "trim": true },
+  { "id": "serfoji-ii", "met": 850685 },
+  { "id": "parthenon-horsemen", "commons": "Two horsemen South Frieze Parthenon.jpg", "trim": true, "paletteRegion": [0.12, 0.12, 0.76, 0.76] },
+  { "id": "exekias-amphora", "met": 250551, "backdrop": true },
+  { "id": "caracalla", "met": 253592, "backdrop": true },
+  { "id": "nakht-banquet", "met": 548576 },
+  { "id": "harkhebit-sarcophagus", "met": 548211, "paletteRegion": [0.3, 0.12, 0.4, 0.72] },
+  { "id": "mentuwoser-stela", "met": 544320, "crop": [0.036, 0, 0.964, 0.95] }
+]

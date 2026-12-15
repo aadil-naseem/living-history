@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Original downloads, kept locally so images can be reprocessed
+.source-images
