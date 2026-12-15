@@ -11,9 +11,48 @@
   --color-ash-light: #9a948a;
 
   --font-display: "Playfair Display", "Times New Roman", serif;
+  --font-hero: "Bodoni Moda", "Playfair Display", "Times New Roman", serif;
   --font-sans: "Inter Variable", system-ui, sans-serif;
 
   --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* The hero is a motion poster (§8.1): nothing on it sits perfectly still. */
+  --animate-ken-burns: ken-burns 26s ease-in-out infinite alternate;
+  --animate-rise: rise 1.4s var(--ease-enter) both;
+  --animate-drift: drift 14s ease-in-out infinite;
+
+  @keyframes ken-burns {
+    from {
+      transform: scale(1) translate3d(0, 0, 0);
+    }
+    to {
+      transform: scale(1.07) translate3d(-1.2%, -1%, 0);
+    }
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 1.6rem, 0);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+  @keyframes drift {
+    0%,
+    100% {
+      opacity: 0;
+      transform: translate3d(0, 0, 0) scale(0.6);
+    }
+    30% {
+      opacity: 0.9;
+    }
+    60% {
+      opacity: 0.5;
+      transform: translate3d(1.5rem, -3.5rem, 0) scale(1);
+    }
+  }
 }
 
 html,
@@ -28,4 +67,25 @@ body {
   color: var(--color-parchment);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+}
+
+/* Phones and tablets have no keyboard to walk with (Brief §7.3). `.needs-keyboard`
+   is hidden on them and `.no-keyboard` is shown in its place. */
+.no-keyboard {
+  display: none;
+}
+@media (hover: none) and (pointer: coarse) {
+  .needs-keyboard {
+    display: none;
+  }
+  .no-keyboard {
+    display: block;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-ken-burns,
+  .animate-drift {
+    animation: none;
+  }
 }

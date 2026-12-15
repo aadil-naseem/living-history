@@ -1,10 +1,11 @@
 import { PerformanceMonitor, PointerLockControls, useTexture } from '@react-three/drei'
 import { Canvas, useThree } from '@react-three/fiber'
 import { Component, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import artworks from '../assets/data/artworks.json'
 import zones from '../assets/data/zones.json'
 import { textureUrl } from '../assets/images.js'
+import DesktopNotice from '../components/DesktopNotice.jsx'
 import LoadingScreen from '../components/LoadingScreen.jsx'
 import PaintingViewToggle from '../components/PaintingViewToggle.jsx'
 import PanelCard from '../components/PanelCard.jsx'
@@ -40,9 +41,11 @@ function Ready({ onReady }) {
 // Lets the browser checks read and drive the visitor. Development only.
 function DevHandle(state) {
   const camera = useThree((three) => three.camera)
+  const gl = useThree((three) => three.gl)
+  const scene3d = useThree((three) => three.scene)
   useEffect(() => {
     if (!import.meta.env.DEV) return
-    window.__livingHistory = { camera, ...state }
+    window.__livingHistory = { camera, gl, scene3d, ...state }
     return () => delete window.__livingHistory
   })
   return null
@@ -61,6 +64,18 @@ class CanvasBoundary extends Component {
 
 export default function World() {
   const [supported] = useState(webglAvailable)
+  // A phone or tablet has no keyboard to walk with: say so, and stop there.
+  const [touchOnly] = useState(() => window.matchMedia('(hover: none) and (pointer: coarse)').matches)
+  if (touchOnly) {
+    return (
+      <main className="flex h-full flex-col items-center justify-center gap-6 bg-void px-6">
+        <DesktopNotice className="max-w-md" />
+        <Link to="/" className="text-[11px] tracking-[0.28em] text-gilt uppercase">
+          &larr; Back to the start
+        </Link>
+      </main>
+    )
+  }
   return supported ? (
     <CanvasBoundary>
       <Journey />

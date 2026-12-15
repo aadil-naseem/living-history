@@ -10,7 +10,7 @@
 | 5 | DONE | West doorway is a gilt portal showing the painting. Walking in fades to the world; the exit portal or the "Return to the hub" button fades back, arriving in front of the villa. Checked end to end in the browser by walking both ways. |
 | 6 | DONE | Ajanta Cave 1 world: a rock-cut hall with a colonnade, painted ceiling and lit shrine. The visitor carries a lamp, and Padmapani and three more Cave 1 murals come out of the dark as light reaches them; flickering oil lamps, drifting dust and a shaft of light over the shrine figure. South doorway is a portal. Layout unit-tested; the journey in and out walked in the browser. |
 | 7 | DONE | Quality Low/High (remembered; auto-lowers on a struggling frame rate), cinematic tour (`C`, or by itself after 10 idle seconds: hub, Starry Night, hub, Ajanta, and round again), hide-UI (`H`), loading screen with progress bar, flat-artwork fallback when WebGL is missing. Checked in the browser: Low quality in both worlds, the full tour with no input, and the fallback forced with `?webgl=off`. |
-| 8 | TODO | |
+| 8 | DONE | Hero page: the wordmark "STEP INSIDE" set wider than the page over footage of both worlds, which cross-fade every 9 seconds with a caption naming each; subhead, one gilt CTA, preview cards, and a credits section for every image. Phones get a plain desktop-only notice in place of the CTA and at `/world`. Checked in the browser: both reels play and swap, the wordmark overruns both edges, the CTA enters the hub. |
 | 9 | TODO (stretch) | |
 | 10 | TODO (stretch) | |
 
