@@ -158,11 +158,13 @@ export default function Hero() {
 
         <div className="relative z-10 flex flex-1 flex-col items-center justify-center pb-10 text-center">
           <h1 className="animate-rise">
-            {/* Set wider than the page on purpose: the word runs off both edges (§5). */}
-            <span className="-mx-[6vw] block font-hero text-[16.5vw] leading-[0.86] font-black tracking-[-0.045em] whitespace-nowrap uppercase">
+            {/* Sized from the page width so the whole word always fits, with a margin either side. */}
+            <span className="block font-hero text-[min(13.4vw,32vh)] leading-[0.86] font-black tracking-[-0.045em] whitespace-nowrap uppercase">
               Step inside
             </span>
-            <span className="mt-[1.2vw] block font-display text-[6.2vw] leading-none font-medium italic">art history.</span>
+            <span className="mt-[1vw] block font-display text-[min(5.2vw,12.5vh)] leading-none font-medium italic">
+              art history.
+            </span>
           </h1>
           <p
             className="mt-7 max-w-2xl animate-rise px-6 text-base leading-relaxed text-parchment/90 md:text-lg"

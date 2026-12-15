@@ -2,7 +2,7 @@
 
 | Phase | Status | Notes |
 |---|---|---|
-| 0 | DONE (deploy deferred) | Vite + React 19.3 + R3F 9.8 + drei 10.7 + Tailwind 4. Spinning cube renders at `/world` on WebGL 2; `/` links to it. Tests, lint and build pass. |
+| 0 | DONE | Vite + React 19.3 + R3F 9.8 + drei 10.7 + Tailwind 4. Deployed on Vercel from GitHub at https://living-history-pink.vercel.app/ and redeployed on every push to `main`. |
 | 1 | DONE | 15 artworks (2 walkable, 13 flat) downloaded, resized to 1600px and described in `artworks.json`, each with a palette extracted from its own image. Licenses read from the Met and Wikimedia Commons records. `npm test` validates fields, files, palettes and licenses. |
 | 2 | DONE | Compass hub at `/world`: ground with compass rose and quadrant tints, four primitive monuments, dusk sky, zone labels, first-person movement with collisions. Layout rules are unit-tested; walking, strafing, sprinting, turning and wall-stopping checked in the browser. |
 | 3 | DONE | All 15 artworks stand as panels in their zones, read from `artworks.json` and shown unlit in their true colors. Facing a panel lifts it, glows it in its own palette and opens its info card. Every zone has a `[ coming soon ]` door. Tests cover panel placement and that removing a data entry removes its panel. |
@@ -47,4 +47,3 @@
   - Starry Night's sky, ground, hills and cypress are crops of the painting itself. The painted cypress is erased from the sky texture (by mirroring the brushwork either side) because the world has a 3D one.
   - Ajanta uses three CC0 photographs of Cave 1 wall paintings by Biswas Dibyendu (Wikimedia Commons: "Painting in Ajanta Cave 1-9", "1-25", "1-41"), listed in `scripts/texture-sources.json`. They need a line in the credits section.
 
-- Phase 0 live URL: neither the Vercel nor the Netlify CLI is installed, and deploying needs an account login. `vercel.json` is ready; `npm run build` output in `dist/` is what gets deployed.
