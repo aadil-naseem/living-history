@@ -1,6 +1,6 @@
 import { useTexture } from '@react-three/drei'
-import { useFrame, useThree } from '@react-three/fiber'
-import { useCallback, useEffect, useMemo, useRef } from 'react'
+import { useFrame } from '@react-three/fiber'
+import { useMemo, useRef } from 'react'
 import {
   BackSide,
   BufferAttribute,
@@ -21,9 +21,10 @@ import {
 import artworks from '../assets/data/artworks.json'
 import { textureUrl } from '../assets/images.js'
 import Portal from '../hub/Portal.jsx'
-import { useFirstPersonMovement } from '../hooks/useFirstPersonMovement.js'
-import { PORTAL, resolvePosition } from '../lib/collision.js'
-import { CHURCH, COLLIDERS, CYPRESS, EXIT, HOUSES, LIMIT, SPAWN, groundHeight } from './starryNightLayout.js'
+import { useVisitor } from '../hooks/useVisitor.js'
+import * as world from './starryNightLayout.js'
+
+const { CHURCH, CYPRESS, EXIT, HOUSES, groundHeight } = world
 
 const EYE_HEIGHT = 1.7
 
@@ -150,17 +151,17 @@ function useStrokes(path, repeatX, repeatY, turn = 0) {
   })
 }
 
-function Ground() {
+function Ground({ detail }) {
   const map = useStrokes('starry-night/ground.jpg', 24, 100, 0.6)
   const geometry = useMemo(() => {
-    const plane = new PlaneGeometry(420, 420, 140, 140)
+    const plane = new PlaneGeometry(420, 420, detail, detail)
     plane.rotateX(-Math.PI / 2)
     const position = plane.attributes.position
     for (let i = 0; i < position.count; i++) {
       position.setY(i, groundHeight(position.getX(i), position.getZ(i)))
     }
     return plane
-  }, [])
+  }, [detail])
   return (
     <mesh geometry={geometry}>
       <meshBasicMaterial map={map} toneMapped={false} />
@@ -333,36 +334,26 @@ function Church({ roof }) {
   )
 }
 
-function Visitor({ onLeave }) {
-  const camera = useThree((state) => state.camera)
-  useEffect(() => {
-    const [x, z] = SPAWN.position
-    camera.position.set(x, EYE_HEIGHT + groundHeight(x, z), z)
-    camera.rotation.set(0.14, SPAWN.yaw, 0, 'YXZ')
-  }, [camera])
-
-  const resolve = useCallback((wanted, current) => resolvePosition(wanted, COLLIDERS, current, LIMIT), [])
-  useFirstPersonMovement({ eyeHeight: EYE_HEIGHT, resolve, groundHeight })
-
-  useFrame(() => {
-    const [x, z] = EXIT.position
-    if (Math.hypot(camera.position.x - x, camera.position.z - z) < PORTAL.reach) onLeave()
-  })
+function Visitor(props) {
+  // Arrive looking a little upward: the sky is what this world is about.
+  useVisitor({ world, eyeHeight: EYE_HEIGHT, pitch: 0.14, ...props })
   return null
 }
 
-export default function StarryNight({ onLeave, labelLayer }) {
+// `quality` is "low" or "high"; `cinematic` hands the camera to the scripted flight.
+export default function StarryNight({ quality, cinematic, onCinematicEnd, onLeave, labelLayer }) {
   const [exitX, exitZ] = EXIT.position
+  const low = quality === 'low'
   return (
     <>
       <color attach="background" args={[NIGHT]} />
-      <fog attach="fog" args={[NIGHT, 40, 210]} />
+      <fog attach="fog" args={[NIGHT, low ? 30 : 40, low ? 150 : 210]} />
       <ambientLight color={mix(BLUE, SAGE, 0.5)} intensity={1.9} />
       {/* Moonlight, from where the moon hangs in the sky. */}
       <directionalLight position={[63, 78, -2]} color={SAGE} intensity={3.2} />
       <Sky />
       <Hills />
-      <Ground />
+      <Ground detail={low ? 84 : 140} />
       <Cypress />
       <Village />
       <Portal
@@ -372,7 +363,7 @@ export default function StarryNight({ onLeave, labelLayer }) {
         title="Back to the hub"
         labelLayer={labelLayer}
       />
-      <Visitor onLeave={onLeave} />
+      <Visitor cinematic={cinematic} onCinematicEnd={onCinematicEnd} onLeave={onLeave} />
     </>
   )
 }

@@ -51,6 +51,35 @@ for (const [id, world] of Object.entries(WORLDS)) {
   })
 }
 
+for (const [id, world] of Object.entries(WORLDS)) {
+  test(`${id}: the cinematic flight starts where the visitor arrives and stays inside the world`, () => {
+    const { FLIGHT, SPAWN, LIMIT } = world
+    assert.ok(FLIGHT.duration >= 30 && FLIGHT.duration <= 60, 'the flight should run between 30 and 60 seconds')
+    assert.ok(FLIGHT.keys.length >= 6)
+    const [first, last] = [FLIGHT.keys[0], FLIGHT.keys.at(-1)]
+    for (const end of [first, last]) {
+      assert.ok(Math.hypot(end.at[0] - SPAWN.position[0], end.at[2] - SPAWN.position[1]) < 20, 'an end is far from the arrival point')
+    }
+    for (const key of FLIGHT.keys) {
+      assert.ok(Math.hypot(key.at[0], key.at[2]) < LIMIT, `flight leaves the world at ${key.at}`)
+      const ground = world.groundHeight ? world.groundHeight(key.at[0], key.at[2]) : 0
+      assert.ok(key.at[1] > ground + 1.5, `flight dips to the ground at ${key.at}`)
+    }
+  })
+}
+
+test('padmapani: the cinematic flight never passes through a wall, a pillar or the shrine figure', () => {
+  const keys = ajanta.FLIGHT.keys
+  for (let i = 1; i < keys.length; i++) {
+    for (let t = 0; t <= 1; t += 0.02) {
+      const x = keys[i - 1].at[0] + (keys[i].at[0] - keys[i - 1].at[0]) * t
+      const z = keys[i - 1].at[2] + (keys[i].at[2] - keys[i - 1].at[2]) * t
+      assert.equal(isBlocked([x, z], ajanta.COLLIDERS, ajanta.LIMIT), false, `leg ${i} is blocked at ${x.toFixed(1)}, ${z.toFixed(1)}`)
+    }
+    assert.ok(keys[i].at[1] < ajanta.HALL.height - 0.8, 'the flight rises into the ceiling')
+  }
+})
+
 test('padmapani: the hall leads straight from the entrance to the shrine, and every painting exists', () => {
   const blocked = (point) => isBlocked(point, ajanta.COLLIDERS, ajanta.LIMIT)
   for (let z = ajanta.SPAWN.position[1]; z > ajanta.HALL.back - 1; z -= 0.1) {

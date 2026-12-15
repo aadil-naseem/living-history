@@ -9,7 +9,7 @@
 | 4 | DONE | Starry Night world: the painting's own sky wrapped on a dome and animated along a flow field built from its swirls; 3D cypress, village, church and hills textured with crops of the painting; walking with collisions; `P` cross-fades to the flat painting. Layout unit-tested; sky motion and `P` checked in the browser. |
 | 5 | DONE | West doorway is a gilt portal showing the painting. Walking in fades to the world; the exit portal or the "Return to the hub" button fades back, arriving in front of the villa. Checked end to end in the browser by walking both ways. |
 | 6 | DONE | Ajanta Cave 1 world: a rock-cut hall with a colonnade, painted ceiling and lit shrine. The visitor carries a lamp, and Padmapani and three more Cave 1 murals come out of the dark as light reaches them; flickering oil lamps, drifting dust and a shaft of light over the shrine figure. South doorway is a portal. Layout unit-tested; the journey in and out walked in the browser. |
-| 7 | TODO | |
+| 7 | DONE | Quality Low/High (remembered; auto-lowers on a struggling frame rate), cinematic tour (`C`, or by itself after 10 idle seconds: hub, Starry Night, hub, Ajanta, and round again), hide-UI (`H`), loading screen with progress bar, flat-artwork fallback when WebGL is missing. Checked in the browser: Low quality in both worlds, the full tour with no input, and the fallback forced with `?webgl=off`. |
 | 8 | TODO | |
 | 9 | TODO (stretch) | |
 | 10 | TODO (stretch) | |
@@ -33,6 +33,9 @@
 - All four zones have a ghost door for now. Phases 5 and 6 replace the West and South doors with portals.
 - `<Html>` labels must be given `portal={labelLayer}`; see the comment in `hub/Zone.jsx`.
 - The arrow keys walk and turn as a fallback when a browser refuses pointer lock; the prompt changes to say so.
+
+- The WebGL fallback was checked by forcing it with `/world?webgl=off`, not by turning off hardware acceleration in a real browser. Do that once before demo day.
+- `/world?scene=starry-night` and `/world?scene=padmapani` open a world directly.
 
 ## Deferred
 

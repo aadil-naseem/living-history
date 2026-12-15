@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Vector3 } from 'three'
 import artworks from '../assets/data/artworks.json'
 import zones from '../assets/data/zones.json'
+import { useCinematicFlythrough } from '../hooks/useCinematicFlythrough.js'
 import { useFirstPersonMovement } from '../hooks/useFirstPersonMovement.js'
 import { PORTAL } from '../lib/collision.js'
 import Ground from './Ground.jsx'
@@ -12,6 +13,7 @@ import {
   STRUCTURES,
   arrivalAt,
   doorAt,
+  isBlocked,
   panelPlacements,
   resolvePosition,
   toWorld,
@@ -38,7 +40,31 @@ const ZONES = zones.map((zone) => {
 const COLLIDERS = ZONES.flatMap((entry) => entry.colliders)
 const PANELS = ZONES.flatMap((entry) => entry.panels)
 
-function Visitor({ arrival, portals, onGaze, onEnter }) {
+// The cinematic flight across the hub: from wherever the visitor stands, up and
+// around in an arc, then down the walk and through the doorway of `portal`.
+function flightTo(camera, portal) {
+  const [doorX, doorZ] = portal.at
+  const inward = Math.hypot(doorX, doorZ)
+  const [ux, uz] = [doorX / inward, doorZ / inward]
+  const approach = [doorX - ux * 11, doorZ - uz * 11]
+  const start = camera.position
+  const ahead = camera.getWorldDirection(new Vector3()).multiplyScalar(20).add(start)
+  const door = (y, beyond = 0) => [doorX + ux * beyond, y, doorZ + uz * beyond]
+  return {
+    duration: 15,
+    keys: [
+      { at: [start.x, start.y, start.z], look: [ahead.x, ahead.y, ahead.z] },
+      {
+        at: [(start.x + approach[0]) / 2 - uz * 7, 7.5, (start.z + approach[1]) / 2 + ux * 7],
+        look: door(4),
+      },
+      { at: [approach[0], 2.6, approach[1]], look: door(2.8) },
+      { at: door(1.9, 0.4), look: door(2.4, 6) },
+    ],
+  }
+}
+
+function Visitor({ arrival, portals, cinematic, tourTarget, onGaze, onEnter }) {
   const camera = useThree((state) => state.camera)
 
   // Arrive at the centre, or in front of the doorway just stepped out of.
@@ -50,7 +76,23 @@ function Visitor({ arrival, portals, onGaze, onEnter }) {
   }, [camera, arrival])
 
   const resolve = useCallback((wanted, current) => resolvePosition(wanted, COLLIDERS, current), [])
-  useFirstPersonMovement({ eyeHeight: EYE_HEIGHT, resolve })
+  useFirstPersonMovement({ eyeHeight: EYE_HEIGHT, resolve, enabled: !cinematic })
+
+  // The flight starts from where the camera is at the moment the tour begins.
+  const flight = useMemo(() => {
+    const portal = portals.find((entry) => entry.id === tourTarget)
+    return cinematic && portal ? flightTo(camera, portal) : null
+  }, [cinematic, portals, tourTarget, camera])
+  useCinematicFlythrough({ path: flight, active: cinematic })
+
+  // A flight interrupted over a monument must not leave the visitor inside it.
+  const wasCinematic = useRef(false)
+  useEffect(() => {
+    if (wasCinematic.current && !cinematic && isBlocked([camera.position.x, camera.position.z], COLLIDERS)) {
+      camera.position.set(SPAWN[0], EYE_HEIGHT, SPAWN[1])
+    }
+    wasCinematic.current = cinematic
+  }, [cinematic, camera])
 
   // The panel a visitor is standing near and facing counts as hovered: under
   // pointer lock there is no cursor to hover with.
@@ -87,7 +129,8 @@ function Visitor({ arrival, portals, onGaze, onEnter }) {
 // The compass hub. `openWorlds` lists the artwork ids whose worlds can be
 // entered; `arrival` is the one the visitor has just come back from, if any.
 // `onFocus(id)` reports the artwork being faced, `onEnter(id)` a doorway walked into.
-export default function Hub({ openWorlds, arrival, onFocus, onEnter, labelLayer }) {
+// `cinematic` flies the camera to the doorway of the world `tourTarget`.
+export default function Hub({ openWorlds, arrival, cinematic, tourTarget, onFocus, onEnter, labelLayer }) {
   const [gazedId, setGazedId] = useState(null)
   const [hoveredId, setHoveredId] = useState(null)
   const activeId = hoveredId ?? gazedId
@@ -124,7 +167,14 @@ export default function Hub({ openWorlds, arrival, onFocus, onEnter, labelLayer 
           labelLayer={labelLayer}
         />
       ))}
-      <Visitor arrival={arrival} portals={portals} onGaze={setGazedId} onEnter={onEnter} />
+      <Visitor
+        arrival={arrival}
+        portals={portals}
+        cinematic={cinematic}
+        tourTarget={tourTarget}
+        onGaze={setGazedId}
+        onEnter={onEnter}
+      />
     </>
   )
 }

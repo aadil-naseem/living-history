@@ -45,6 +45,28 @@ export const MURALS = [
   { id: 'mural-doorway', x: HALL.halfWidth - 0.04, z: -1.5, width: 5.9, height: 4.58, rotationY: -Math.PI / 2 },
 ]
 
+export const TEXTURES = MURALS.map((mural) => `ajanta/${mural.id}.jpg`)
+
+// The cinematic flight: up the centre aisle toward the shrine, aside to the
+// palace mural, slowly in on Padmapani, across to the shrine figure, and back
+// down the aisle under the painted ceiling.
+export const FLIGHT = {
+  duration: 46,
+  keys: [
+    { at: [0, 1.8, 8.4], look: [0, 2.4, -16] },
+    { at: [0, 2.2, 2], look: [0, 2.6, -16] },
+    { at: [-3, 2.1, -2], look: [-10, 2.9, -1.5] },
+    { at: [-3.2, 2.2, -6.5], look: [-6, 2.8, -13] },
+    { at: [-4.4, 2.5, -10.2], look: [-6, 3.2, -13] },
+    { at: [-1.5, 2.3, -10.2], look: [0, 3, -16.6] },
+    { at: [0, 2.1, -12.4], look: [0, 3.2, -16.6] },
+    { at: [0, 2.4, -8.6], look: [6, 2.8, -13] },
+    { at: [0, 2.7, -3], look: [10, 2.9, -1.5] },
+    { at: [0, 3.1, 2.5], look: [0, 5.4, -5] },
+    { at: [0, 1.8, 7.6], look: [0, 2.4, -16] },
+  ],
+}
+
 const wall = 0.5
 export const COLLIDERS = [
   box(-HALL.halfWidth - wall, 0, wall, 14),

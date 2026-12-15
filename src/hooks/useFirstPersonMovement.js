@@ -54,9 +54,14 @@ export function useFirstPersonMovement({ eyeHeight, resolve, groundHeight, enabl
   }, [])
 
   useFrame(({ camera }, delta) => {
+    // While disabled (a cinematic flythrough is driving) the camera is left alone.
+    if (!enabled) {
+      velocity.current.set(0, 0, 0)
+      return
+    }
     const dt = Math.min(delta, 0.05)
-    const held = enabled ? keys.current : null
-    const pressed = (code) => (held?.has(code) ? 1 : 0)
+    const held = keys.current
+    const pressed = (code) => (held.has(code) ? 1 : 0)
 
     const turn = pressed('ArrowLeft') - pressed('ArrowRight')
     if (turn) camera.rotateOnWorldAxis(UP, turn * TURN_SPEED * dt)

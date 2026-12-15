@@ -40,6 +40,24 @@ export const HOUSES = [
 // The church: a nave with a tower and tall spire at its front (+Z) end.
 export const CHURCH = { x: 7, z: -26, width: 5, depth: 9, height: 5, tower: 3, towerHeight: 8, spire: 13 }
 
+export const TEXTURES = ['sky', 'ground', 'hills', 'cypress'].map((name) => `starry-night/${name}.jpg`)
+
+// The cinematic flight: up the cypress into the great spiral, over the village
+// to the church spire, out toward the moon, and back down to where it began.
+export const FLIGHT = {
+  duration: 44,
+  keys: [
+    { at: [0, 3.2, 26], look: [3, 16, -30] },
+    { at: [-2, 7, 17], look: [-9, 24, 9] },
+    { at: [1, 17, 6], look: [8, 60, -70] },
+    { at: [8, 14, -10], look: [7, 16, -21] },
+    { at: [19, 10, -24], look: [80, 62, -6] },
+    { at: [12, 7, -40], look: [7, 12, -21] },
+    { at: [-7, 6, -22], look: [-9, 16, 9] },
+    { at: [-1, 5.6, 13], look: [0, 40, -80] },
+  ],
+}
+
 export const COLLIDERS = [
   circle(...CYPRESS.position, CYPRESS.radius),
   ...HOUSES.map((house) => box(house.x, house.z, house.width / 2, house.depth / 2)),

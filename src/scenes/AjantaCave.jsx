@@ -1,12 +1,14 @@
 import { useTexture } from '@react-three/drei'
-import { useFrame, useThree } from '@react-three/fiber'
-import { useCallback, useEffect, useMemo, useRef } from 'react'
+import { useFrame } from '@react-three/fiber'
+import { useEffect, useMemo, useRef } from 'react'
 import { AdditiveBlending, CanvasTexture, Color, DoubleSide, RepeatWrapping, SRGBColorSpace } from 'three'
 import { textureUrl } from '../assets/images.js'
 import Portal from '../hub/Portal.jsx'
-import { useFirstPersonMovement } from '../hooks/useFirstPersonMovement.js'
-import { PORTAL, resolvePosition } from '../lib/collision.js'
-import { COLLIDERS, EXIT, HALL, LAMPS, LIMIT, MURALS, PILLARS, PILLAR_HALF, SHRINE, SPAWN } from './ajantaLayout.js'
+import { useVisitor } from '../hooks/useVisitor.js'
+import { PORTAL } from '../lib/collision.js'
+import * as world from './ajantaLayout.js'
+
+const { EXIT, HALL, LAMPS, MURALS, PILLARS, PILLAR_HALF, SHRINE } = world
 
 const EYE_HEIGHT = 1.7
 
@@ -302,7 +304,10 @@ function Buddha({ rock }) {
 }
 
 // Oil lamps, each a flame and the light it throws. One loop flickers them all.
-function Lamps({ flame }) {
+// The last `lit` lamps in the list throw light; the shrine pair comes last.
+const SHRINE_LAMPS = 2
+
+function Lamps({ flame, lit }) {
   const lights = useRef([])
   const flames = useRef([])
   useFrame(({ clock }) => {
@@ -326,7 +331,9 @@ function Lamps({ flame }) {
       <sprite ref={(node) => (flames.current[i] = node)} position-y={1.3} scale={[0.3, 0.52, 1]}>
         <spriteMaterial map={flame} color={LAMP} blending={AdditiveBlending} depthWrite={false} toneMapped={false} />
       </sprite>
-      <pointLight ref={(node) => (lights.current[i] = node)} position-y={1.45} color={LAMP} intensity={46} distance={15} decay={2} />
+      {i >= LAMPS.length - lit && (
+        <pointLight ref={(node) => (lights.current[i] = node)} position-y={1.45} color={LAMP} intensity={46} distance={15} decay={2} />
+      )}
     </group>
   ))
 }
@@ -379,35 +386,28 @@ function ShrineLight() {
   )
 }
 
-function Visitor({ onLeave }) {
-  const camera = useThree((state) => state.camera)
+function Visitor(props) {
+  const camera = useVisitor({ world, eyeHeight: EYE_HEIGHT, ...props })
   const lamp = useRef()
-  useEffect(() => {
-    camera.position.set(SPAWN.position[0], EYE_HEIGHT, SPAWN.position[1])
-    camera.rotation.set(0, SPAWN.yaw, 0, 'YXZ')
-  }, [camera])
-
-  const resolve = useCallback((wanted, current) => resolvePosition(wanted, COLLIDERS, current, LIMIT), [])
-  useFirstPersonMovement({ eyeHeight: EYE_HEIGHT, resolve })
-
   useFrame(({ clock }) => {
     // The lamp the visitor carries: whatever they walk up to comes out of the dark.
     lamp.current.position.set(camera.position.x, camera.position.y - 0.25, camera.position.z)
     lamp.current.intensity = 58 * flicker(clock.elapsedTime, 0.7)
-    const [x, z] = EXIT.position
-    if (Math.hypot(camera.position.x - x, camera.position.z - z) < PORTAL.reach) onLeave()
   })
   return <pointLight ref={lamp} color={LAMP} intensity={58} distance={16} decay={2} />
 }
 
-export default function AjantaCave({ onLeave, labelLayer }) {
+// `quality` is "low" or "high"; `cinematic` hands the camera to the scripted flight.
+export default function AjantaCave({ quality, cinematic, onCinematicEnd, onLeave, labelLayer }) {
   const rock = useCanvasTexture(512, drawRock, ROCK_REPEAT)
   const flame = useCanvasTexture(128, drawFlame, FLAME_REPEAT)
+  const low = quality === 'low'
   return (
     <>
       <color attach="background" args={[DARK]} />
       <fog attach="fog" args={[DARK, 7, 38]} />
-      <ambientLight color={OCHRE} intensity={0.42} />
+      {/* On Low the aisle lamps keep their flames but throw no light, so the fill is raised a little. */}
+      <ambientLight color={OCHRE} intensity={low ? 0.75 : 0.42} />
       {/* Daylight falling a little way in from the entrance. */}
       <pointLight position={[0, 3.2, HALL.front - 1.5]} color={OCHRE} intensity={95} distance={18} decay={2} />
       <Hall rock={rock} />
@@ -417,8 +417,8 @@ export default function AjantaCave({ onLeave, labelLayer }) {
       ))}
       <Buddha rock={rock} />
       <ShrineLight />
-      <Lamps flame={flame} />
-      <Dust flame={flame} />
+      <Lamps flame={flame} lit={low ? SHRINE_LAMPS : LAMPS.length} />
+      {!low && <Dust flame={flame} />}
       <Portal
         position={[EXIT.position[0], 0, EXIT.position[1]]}
         rotationY={EXIT.rotationY}
@@ -426,7 +426,7 @@ export default function AjantaCave({ onLeave, labelLayer }) {
         title="Back to the hub"
         labelLayer={labelLayer}
       />
-      <Visitor onLeave={onLeave} />
+      <Visitor cinematic={cinematic} onCinematicEnd={onCinematicEnd} onLeave={onLeave} />
     </>
   )
 }
