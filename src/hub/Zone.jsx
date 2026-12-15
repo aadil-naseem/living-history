@@ -1,7 +1,9 @@
 import { Html } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
 import { Suspense, useRef } from 'react'
+import { imageUrl } from '../assets/images.js'
 import Star from '../components/Star.jsx'
+import Portal from './Portal.jsx'
 import GhostDoor from './GhostDoor.jsx'
 import { STRUCTURES, panelPlacements, zonePlacement } from './layout.js'
 import Panel from './Panel.jsx'
@@ -50,7 +52,9 @@ function ZoneLabel({ zone, height, labelLayer }) {
 // `labelLayer` is a ref to the DOM element the labels mount into. Without a
 // fixed target, drei's <Html> switches targets once the canvas connects its
 // events, and the label it had already rendered is lost.
-export default function Zone({ zone, artworks, activeId, onHover, labelLayer }) {
+// `world` is the zone's artwork whose walkable world is built, if there is
+// one: its doorway is then a portal, not a "coming soon" door.
+export default function Zone({ zone, artworks, world, activeId, onHover, labelLayer }) {
   const { position, rotationY } = zonePlacement(zone.id)
   const { height, doorZ } = STRUCTURES[zone.structure]
   const placements = panelPlacements(artworks.length, doorZ)
@@ -58,7 +62,18 @@ export default function Zone({ zone, artworks, activeId, onHover, labelLayer }) 
     <group position={position} rotation-y={rotationY}>
       <Structure type={zone.structure} />
       <ZoneLabel zone={zone} height={height} labelLayer={labelLayer} />
-      <GhostDoor z={doorZ} labelLayer={labelLayer} />
+      {world ? (
+        <Portal
+          position={[0, 0, doorZ + 0.08]}
+          imageUrl={imageUrl(world.imagePath)}
+          kicker="enter"
+          title={world.title}
+          labelLayer={labelLayer}
+          lit
+        />
+      ) : (
+        <GhostDoor z={doorZ} labelLayer={labelLayer} />
+      )}
       <Suspense fallback={null}>
         {artworks.map((art, i) => (
           <Panel key={art.id} art={art} placement={placements[i]} active={art.id === activeId} onHover={onHover} />

@@ -1,8 +1,10 @@
 // Where everything in the hub sits. Pure data and math, no three.js, so the
 // tests can check it. World axes: north is -Z, east is +X, south is +Z.
+import { box, circle, isBlocked as blocked, resolvePosition as resolve, yawToward } from '../lib/collision.js'
+
+export { PLAYER_RADIUS } from '../lib/collision.js'
 
 export const EYE_HEIGHT = 1.7
-export const PLAYER_RADIUS = 0.6
 export const HUB_RADIUS = 74
 export const ZONE_DISTANCE = 46
 export const SPAWN = [0, 7]
@@ -13,9 +15,6 @@ const DIRECTIONS = {
   south: [0, 1],
   west: [-1, 0],
 }
-
-const circle = (x, z, radius) => ({ x, z, radius })
-const box = (x, z, halfX, halfZ) => ({ x, z, halfX, halfZ })
 
 // Each structure is modelled around its own origin with its front on local +Z.
 // `doorZ` is where its doorway stands, `height` is its tallest point.
@@ -110,43 +109,24 @@ export function zoneColliders(zone, panelCount = 0) {
   return [...colliders, ...panels].map((collider) => colliderToWorld(zone.id, collider))
 }
 
-function pushOut(x, z, collider) {
-  const dx = x - collider.x
-  const dz = z - collider.z
-  if (collider.radius !== undefined) {
-    const min = collider.radius + PLAYER_RADIUS
-    const distance = Math.hypot(dx, dz)
-    if (distance >= min) return null
-    if (distance < 1e-6) return [collider.x + min, z]
-    return [collider.x + (dx * min) / distance, collider.z + (dz * min) / distance]
-  }
-  const overlapX = collider.halfX + PLAYER_RADIUS - Math.abs(dx)
-  const overlapZ = collider.halfZ + PLAYER_RADIUS - Math.abs(dz)
-  if (overlapX <= 0 || overlapZ <= 0) return null
-  return overlapX < overlapZ ? [x + Math.sign(dx || 1) * overlapX, z] : [x, z + Math.sign(dz || 1) * overlapZ]
-}
-
-export function isBlocked([x, z], colliders) {
-  return Math.hypot(x, z) > HUB_RADIUS + 1e-6 || colliders.some((collider) => pushOut(x, z, collider) !== null)
+export function isBlocked(point, colliders) {
+  return blocked(point, colliders, HUB_RADIUS)
 }
 
 // Where a visitor standing at `current` ends up when they try to step to
-// `wanted`: slid along whatever they walked into, never inside a collider or
-// beyond the edge of the hub.
+// `wanted`. See lib/collision.js.
 export function resolvePosition(wanted, colliders, current = wanted) {
-  let [x, z] = wanted
-  // A few passes, because being pushed out of one collider can push into its neighbour.
-  for (let pass = 0; pass < 4; pass++) {
-    for (const collider of colliders) {
-      const moved = pushOut(x, z, collider)
-      if (moved) [x, z] = moved
-    }
-  }
-  const fromCentre = Math.hypot(x, z)
-  if (fromCentre > HUB_RADIUS) {
-    x *= HUB_RADIUS / fromCentre
-    z *= HUB_RADIUS / fromCentre
-  }
-  // In a corner between two colliders the pushes can cancel out. Stay put then.
-  return isBlocked([x, z], colliders) ? current : [x, z]
+  return resolve(wanted, colliders, current, HUB_RADIUS)
+}
+
+// The spot a visitor stands on, and the way they face, after stepping back
+// out of a zone's doorway: a few paces in front of it, looking at the hub.
+export function arrivalAt(zone) {
+  const [x, z] = toWorld(zone.id, [0, STRUCTURES[zone.structure].doorZ + 6])
+  return { position: [x, z], yaw: yawToward(-x, -z) }
+}
+
+// Where a zone's doorway stands in the world.
+export function doorAt(zone) {
+  return toWorld(zone.id, [0, STRUCTURES[zone.structure].doorZ])
 }

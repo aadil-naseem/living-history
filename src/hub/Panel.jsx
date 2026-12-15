@@ -1,8 +1,9 @@
 import { useTexture } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
-import { AdditiveBlending, CanvasTexture, SRGBColorSpace } from 'three'
+import { AdditiveBlending, SRGBColorSpace } from 'three'
 import { imageUrl } from '../assets/images.js'
+import { getGlowTexture } from '../lib/glowTexture.js'
 import { PANEL } from './layout.js'
 import { pickAccent } from './palette.js'
 
@@ -10,20 +11,6 @@ const STELE_DEPTH = 0.2
 const MARGIN = 0.18
 const HOVER_SCALE = 1.03
 const EASE = 7
-
-// A soft-edged rectangle, shared by every panel, tinted per artwork.
-let glowTexture
-function getGlowTexture() {
-  if (glowTexture) return glowTexture
-  const canvas = document.createElement('canvas')
-  canvas.width = canvas.height = 256
-  const ctx = canvas.getContext('2d')
-  ctx.filter = 'blur(22px)'
-  ctx.fillStyle = '#fff'
-  ctx.fillRect(48, 48, 160, 160)
-  glowTexture = new CanvasTexture(canvas)
-  return glowTexture
-}
 
 export default function Panel({ art, placement, active, onHover }) {
   const texture = useTexture(imageUrl(art.imagePath), (loaded) => {

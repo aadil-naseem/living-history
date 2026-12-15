@@ -25,7 +25,8 @@ const MOVE_KEYS = new Set([
 // The arrow keys also walk and turn, so the world stays explorable on a machine
 // where pointer lock is refused. `resolve(wanted, current)` returns the [x, z]
 // the visitor is allowed to reach.
-export function useFirstPersonMovement({ eyeHeight, resolve, enabled = true }) {
+// `groundHeight(x, z)` is for worlds whose ground is not flat.
+export function useFirstPersonMovement({ eyeHeight, resolve, groundHeight, enabled = true }) {
   const keys = useRef(new Set())
   const velocity = useRef(new Vector3())
   const forward = useRef(new Vector3())
@@ -77,6 +78,6 @@ export function useFirstPersonMovement({ eyeHeight, resolve, enabled = true }) {
 
     const current = [camera.position.x, camera.position.z]
     const [x, z] = resolve([current[0] + velocity.current.x * dt, current[1] + velocity.current.z * dt], current)
-    camera.position.set(x, eyeHeight, z)
+    camera.position.set(x, eyeHeight + (groundHeight ? groundHeight(x, z) : 0), z)
   })
 }
